@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../widgets/site_footer.dart';
 
 class GoldRatesPage extends StatelessWidget {
   const GoldRatesPage({super.key});
@@ -9,8 +10,10 @@ class GoldRatesPage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 24),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 24),
         child: Column(
           children: [
             const Text(
@@ -118,6 +121,9 @@ class GoldRatesPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
+          const SiteFooter(),
+        ],
       ),
     );
   }

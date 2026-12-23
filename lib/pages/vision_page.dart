@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../main.dart';
+import '../widgets/site_footer.dart';
 
 class VisionPage extends StatelessWidget {
   const VisionPage({super.key});
@@ -14,6 +15,7 @@ class VisionPage extends StatelessWidget {
         children: [
           _buildHero(context, isDark),
           _buildCoreVision(context, isDark),
+          const SiteFooter(),
         ],
       ),
     );
@@ -84,7 +86,7 @@ class VisionPage extends StatelessWidget {
           _VisionSection(
             isDark: isDark,
             title: 'INDUSTRIAL STRENGTH',
-            content: 'We provide the industrial backbone for the Miligram ecosystem. While Miligram handles the digital intelligence and supply chain, Kuber Gold Factory remains the physical heart—managing high-precision setups, rigorous quality checks, and large-scale manufacturing for B2B partners worldwide.',
+            content: 'We provide the industrial backbone for the GramBook ecosystem. While GramBook handles the digital intelligence and supply chain, Kuber Gold Factory remains the physical heart—managing high-precision setups, rigorous quality checks, and large-scale manufacturing for B2B partners worldwide.',
           ),
           const SizedBox(height: 60),
           _VisionSection(

@@ -1,32 +1,33 @@
 {
-    "name": "kuber_gold_factory",
-    "short_name": "kuber_gold_factory",
-    "start_url": ".",
-    "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "name": "Kuber Gold Factory",
+    "short_name": "Kuber Gold",
+    "start_url": "/",
+    "display": "fullscreen",
+    "display_override": ["fullscreen", "standalone"],
+    "background_color": "#0F0F0F",
+    "theme_color": "#D4AF37",
+    "description": "Kuber Gold Factory — Manufacturing Excellence Meets Digital Innovation.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
         {
-            "src": "icons/Icon-192.png",
+            "src": "icons/Icon-192.png?v=20261221c",
             "sizes": "192x192",
             "type": "image/png"
         },
         {
-            "src": "icons/Icon-512.png",
+            "src": "icons/Icon-512.png?v=20261221c",
             "sizes": "512x512",
             "type": "image/png"
         },
         {
-            "src": "icons/Icon-maskable-192.png",
+            "src": "icons/Icon-maskable-192.png?v=20261221c",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "maskable"
         },
         {
-            "src": "icons/Icon-maskable-512.png",
+            "src": "icons/Icon-maskable-512.png?v=20261221c",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"

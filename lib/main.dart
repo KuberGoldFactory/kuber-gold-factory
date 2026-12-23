@@ -10,6 +10,7 @@ import 'pages/contact_page.dart';
 import 'pages/vision_page.dart';
 import 'pages/miligram_app_page.dart';
 import 'pages/doorstep_services_page.dart';
+import 'pages/kuberg_analytics_page.dart';
 import 'widgets/site_scaffold.dart';
 
 void main() {
@@ -31,12 +32,14 @@ final _router = GoRouter(
         GoRoute(path: '/vision', builder: (c, s) => const VisionPage()),
         GoRoute(path: '/miligram', builder: (c, s) => const MiligramAppPage()),
         GoRoute(path: '/doorstep-services', builder: (c, s) => const DoorstepServicesPage()),
+        GoRoute(path: '/kuberg-analytics', builder: (c, s) => const KubergAnalyticsPage()),
       ],
     ),
   ],
 );
 
 final themeModeNotifier = ValueNotifier<ThemeMode>(ThemeMode.light);
+final isHindiNotifier = ValueNotifier<bool>(false);
 
 class KuberGoldFactoryApp extends StatelessWidget {
   const KuberGoldFactoryApp({super.key});

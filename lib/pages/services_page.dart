@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../widgets/site_footer.dart';
 
 class ServicesPage extends StatelessWidget {
   const ServicesPage({super.key});
@@ -28,7 +29,7 @@ class ServicesPage extends StatelessWidget {
           ),
           _buildCategory(
             context,
-            'MILIGRAM DIGITAL & B2B',
+            'GRAMBOOK DIGITAL & B2B',
             'Digital tools and business management.',
             false,
             [
@@ -62,6 +63,7 @@ class ServicesPage extends StatelessWidget {
               ),
             ],
           ),
+          const SiteFooter(),
         ],
       ),
     );

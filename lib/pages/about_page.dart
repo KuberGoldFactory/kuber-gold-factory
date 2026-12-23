@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../widgets/site_footer.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -12,6 +13,7 @@ class AboutPage extends StatelessWidget {
           _buildHero(context),
           _buildVision(context),
           _buildSynergy(context),
+          const SiteFooter(),
         ],
       ),
     );
@@ -69,7 +71,7 @@ class AboutPage extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                'Kuber Gold Factory is the face of industrial excellence and product quality. Our motive is to refine the bridge between traditional manufacturing and futuristic technology. By integrating Kuber\'s production power with Miligram\'s digital intelligence, we are creating a seamless supply chain from factory to doorstep.',
+                'Kuber Gold Factory is the face of industrial excellence and product quality. Our motive is to refine the bridge between traditional manufacturing and futuristic technology. By integrating Kuber\'s production power with GramBook\'s digital intelligence, we are creating a seamless supply chain from factory to doorstep.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Hero',
@@ -118,7 +120,7 @@ class AboutPage extends StatelessWidget {
               ),
               _SynergyCard(
                 isDark: isDark,
-                title: 'Miligram Arm',
+                title: 'GramBook Arm',
                 subtitle: 'Digital Supply Chain',
                 desc: 'Specialized digital tools for B2B accounting, secure logistics, and highly efficient doorstep delivery services.',
               ),

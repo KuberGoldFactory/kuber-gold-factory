@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../main.dart';
+import '../widgets/site_footer.dart';
 
 class ContactPage extends StatelessWidget {
   const ContactPage({super.key});
 
   Future<void> _launchWhatsApp() async {
-    final url = Uri.parse('https://wa.me/919922965494');
+    final url = Uri.parse('https://wa.me/917588380084');
     if (await canLaunchUrl(url)) {
       await launchUrl(url);
     }
@@ -19,6 +20,7 @@ class ContactPage extends StatelessWidget {
         children: [
           _buildHero(context),
           _buildContactContent(context),
+          const SiteFooter(),
         ],
       ),
     );
@@ -81,15 +83,15 @@ class ContactPage extends StatelessWidget {
                       isDark: isDark,
                       icon: Icons.chat_bubble_outline_rounded,
                       title: 'WhatsApp Chat',
-                      content: '+91 9922965494',
+                      content: '+91 7588380084',
                       onTap: _launchWhatsApp,
                     ),
                     const SizedBox(height: 40),
                     _buildContactMethod(
                       isDark: isDark,
                       icon: Icons.location_on_outlined,
-                      title: 'Factory Location',
-                      content: 'GROUND FLOOR, HOUSE NO-97, WALKHAD\nMAHULI-VEGEGAON ROAD, NEAR BUS STAND\nKHANAPUR, SANGLI. (415310)',
+                      title: 'Service Address',
+                      content: 'Shop No 9, Trupti Park, Survey Number 850 / 851,\nLonar Aali, Ravivar Peth, Tehsil Haveli, Dist Pune.',
                       onTap: () {},
                     ),
                   ],

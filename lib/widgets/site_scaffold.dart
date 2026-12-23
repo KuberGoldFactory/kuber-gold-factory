@@ -20,6 +20,36 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
   late AnimationController _hintController;
   late Animation<double> _pulseScale;
 
+  static const Map<String, Map<bool, String>> _translations = {
+    'Home': {false: 'Home', true: 'होम'},
+    'About': {false: 'About', true: 'हमारे बारे में'},
+    'Gold Rates': {false: 'Gold Rates', true: 'सोने के भाव'},
+    'Dealer Network': {false: 'Dealer Network', true: 'नेटवर्क'},
+    'Kuber Gold Analytics': {false: 'Kuber Gold Analytics', true: 'कुबेर गोल्ड एनालिटिक्स'},
+    'Contact': {false: 'Contact', true: 'संपर्क'},
+    'Dashboard': {false: 'Dashboard', true: 'डैशबोर्ड'},
+    'Services': {false: 'Services', true: 'सेवाएं'},
+    'About Vision': {false: 'About Vision', true: 'विज़न'},
+    'Contact Support': {false: 'Contact Support', true: 'सहायता'},
+    'Search Ecosystem...': {false: 'Search Ecosystem...', true: 'खोजें...'},
+    'Business Pillars': {false: 'Business Pillars', true: 'मुख्य आधार'},
+    'Kuber Gold Factory': {false: 'Kuber Gold Factory', true: 'कुबेर गोल्ड फॅक्टरी'},
+    'Explore ↑': {false: 'Explore ↑', true: 'एक्सप्लोर ↑'},
+    'ANNOUNCEMENT: MILIGRAM APP IS ON TRIAL': {
+      false: 'ANNOUNCEMENT: GRAMBOOK APP IS ON TRIAL',
+      true: 'घोषणा: ग्रामबुक ऐप ट्रायल पर है'
+    },
+    'OFFICIAL LAUNCH': {false: 'OFFICIAL LAUNCH', true: 'आधिकारिक लॉन्च'},
+    'AKSHAYA TRITIYA': {false: 'AKSHAYA TRITIYA', true: 'अक्षय तृतीया'},
+    'CLOSE': {false: 'CLOSE', true: 'बंद करें'},
+    'GET IT ON': {false: 'GET IT ON', true: 'प्राप्त करें'},
+    'Google Play': {false: 'Google Play', true: 'गूगल प्ले'},
+  };
+
+  String _t(String key, bool isHindi) {
+    return _translations[key]?[isHindi] ?? key;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -73,53 +103,60 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
 
 
   static const _navItems = [
-    ('Home', '/'),
-    ('About', '/about'),
-    ('Gold Rates', '/gold-rates'),
-    ('Dealer Network', '/dealer-network'),
-    ('Contact', '/contact'),
+    ('Home', '/', Icons.dashboard_rounded),
+    ('About', '/about', Icons.info_rounded),
+    ('Gold Rates', '/gold-rates', Icons.trending_up_rounded),
+    ('Dealer Network', '/dealer-network', Icons.hub_rounded),
+    ('Kuber Gold Analytics', '/kuberg-analytics', Icons.insights_rounded),
+    ('Contact', '/contact', Icons.contact_support_rounded),
   ];
-
   @override
   Widget build(BuildContext context) {
     final loc = GoRouterState.of(context).uri.toString();
-    final isMobile = MediaQuery.of(context).size.width < 1100; // Increased threshold for sidebar comfort
+    final isMobile = MediaQuery.of(context).size.width < 1100;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
-      backgroundColor: isDark ? AppColors.obsidian : AppColors.ivory,
-      drawer: isMobile ? _buildMobileDrawer(context, loc) : null,
-      body: Row(
-        children: [
-          if (!isMobile) _buildSidebar(context, loc, isDark),
-          Expanded(
-            child: Stack(
-              children: [
-                Column(
+    return ValueListenableBuilder<bool>(
+      valueListenable: isHindiNotifier,
+      builder: (context, isHindi, _) {
+        return Scaffold(
+          backgroundColor: isDark ? AppColors.obsidian : AppColors.ivory,
+          drawer: isMobile ? _buildMobileDrawer(context, loc, isHindi) : null,
+          body: Row(
+            children: [
+              if (!isMobile) _buildSidebar(context, loc, isDark, isHindi),
+              Expanded(
+                child: Stack(
                   children: [
-                    if (isMobile) _buildMobileHeader(context, loc, isDark) else _buildDesktopHeader(context, loc, isDark),
-                    Expanded(
-                      child: ClipRRect(
-                        // Give content a slight rounded feel like the reference
-                        borderRadius: isMobile ? BorderRadius.zero : const BorderRadius.only(topLeft: Radius.circular(24)),
-                        child: Container(
-                          color: isDark ? AppColors.charcoal : Colors.white,
-                          child: widget.child,
+                    Column(
+                      children: [
+                        if (isMobile) 
+                          _buildMobileHeader(context, loc, isDark, isHindi) 
+                        else 
+                          _buildDesktopHeader(context, loc, isDark, isHindi),
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: isMobile ? BorderRadius.zero : const BorderRadius.only(topLeft: Radius.circular(24)),
+                            child: Container(
+                              color: isDark ? AppColors.charcoal : Colors.white,
+                              child: widget.child,
+                            ),
+                          ),
                         ),
-                      ),
+                      ],
                     ),
+                    _buildFloatingWhatsApp(context),
                   ],
                 ),
-                _buildFloatingWhatsApp(context),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 
-  Widget _buildSidebar(BuildContext context, String loc, bool isDark) {
+  Widget _buildSidebar(BuildContext context, String loc, bool isDark, bool isHindi) {
     return Container(
       width: 280,
       decoration: BoxDecoration(
@@ -130,13 +167,12 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
       ),
       child: Column(
         children: [
-          const SizedBox(height: 40),
+          const SizedBox(height: 48),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: _buildKubergLogo(context, isDark),
+            child: _buildKubergLogo(context, isDark, scale: 1.15),
           ),
           const SizedBox(height: 40),
-          // Mock Search Bar from reference
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Container(
@@ -150,8 +186,8 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
                   Icon(Icons.search_rounded, color: AppColors.gold.withOpacity(0.5), size: 20),
                   const SizedBox(width: 12),
                   Text(
-                    'Search Ecosystem...',
-                    style: TextStyle(
+                    _t('Search Ecosystem...', isHindi),
+                    style: const TextStyle(
                       fontFamily: 'Hero',
                       color: AppColors.textMuted,
                       fontSize: 13,
@@ -168,32 +204,47 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
               children: [
                 _SidebarItem(
                   icon: Icons.dashboard_rounded,
-                  label: 'Dashboard',
+                  label: _t('Dashboard', isHindi),
                   route: '/',
                   active: loc == '/',
                 ),
-                _SidebarServicesItem(active: loc.startsWith('/services')),
+                _SidebarServicesItem(
+                  active: loc.startsWith('/services'),
+                  isHindi: isHindi,
+                ),
                 _SidebarItem(
                   icon: Icons.info_rounded,
-                  label: 'About Vision',
+                  label: _t('About Vision', isHindi),
                   route: '/about',
                   active: loc == '/about',
                 ),
                 _SidebarItem(
                   icon: Icons.trending_up_rounded,
-                  label: 'Gold Rates',
+                  label: _t('Gold Rates', isHindi),
                   route: '/gold-rates',
                   active: loc == '/gold-rates',
                 ),
                 _SidebarItem(
                   icon: Icons.hub_rounded,
-                  label: 'Dealer Network',
+                  label: _t('Dealer Network', isHindi),
                   route: '/dealer-network',
                   active: loc == '/dealer-network',
                 ),
                 _SidebarItem(
+                  icon: Icons.insights_rounded,
+                  customIcon: _AnalyticsIcon(
+                    size: 20,
+                    color: loc == '/kuberg-analytics'
+                        ? AppColors.gold
+                        : (isDark ? AppColors.textMain : Colors.black87),
+                  ),
+                  label: _t('Kuber Gold Analytics', isHindi),
+                  route: '/kuberg-analytics',
+                  active: loc == '/kuberg-analytics',
+                ),
+                _SidebarItem(
                   icon: Icons.contact_support_rounded,
-                  label: 'Contact Support',
+                  label: _t('Contact Support', isHindi),
                   route: '/contact',
                   active: loc == '/contact',
                 ),
@@ -204,13 +255,23 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Expanded(
-                  child: _AnnouncementButton(
-                    onPressed: _openAnnouncement,
+                IconButton(
+                  onPressed: () {
+                    isHindiNotifier.value = !isHindi;
+                  },
+                  icon: Text(
+                    isHindi ? 'EN' : 'हिं',
+                    style: const TextStyle(
+                      color: AppColors.gold,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                    ),
                   ),
+                  tooltip: 'Switch Language',
                 ),
-                const Spacer(),
+                const SizedBox(width: 20),
                 IconButton(
                   onPressed: () {
                     themeModeNotifier.value = isDark ? ThemeMode.light : ThemeMode.dark;
@@ -218,6 +279,7 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
                   icon: Icon(
                     isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
                     color: AppColors.gold,
+                    size: 20,
                   ),
                   tooltip: 'Toggle Theme',
                 ),
@@ -230,146 +292,123 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
     );
   }
 
-  Widget _buildMobileHeader(BuildContext context, String loc, bool isDark) {
+  Widget _buildMobileHeader(BuildContext context, String loc, bool isDark, bool isHindi) {
     final isHome = loc == '/';
-    final title = _navItems.firstWhere((item) => item.$2 == loc, orElse: () => _navItems.first).$1;
-    
+    final rawTitle = _navItems.firstWhere((item) => item.$2 == loc, orElse: () => _navItems.first).$1;
+    final localizedTitle = _t(rawTitle, isHindi);
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
         color: isDark ? AppColors.obsidian : Colors.white,
         border: Border(bottom: BorderSide(color: AppColors.gold.withOpacity(0.2))),
       ),
       child: SafeArea(
         bottom: false,
-        child: Stack(
-          alignment: Alignment.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Centered title
-            Text(
-              isHome ? '{ कुबेर गोल्ड फॅक्टरी }' : '{ $title }',
-              style: isHome
-                  ? GoogleFonts.notoSansDevanagari(
-                      color: AppColors.gold,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                    )
-                  : const TextStyle(
-                      fontFamily: 'Hero',
-                      color: AppColors.gold,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-              textAlign: TextAlign.center,
-            ),
-            // Logo on left
-            Align(
-              alignment: Alignment.centerLeft,
-              child: _buildKubergLogo(context, isDark, scale: 0.8),
-            ),
-            // Actions on right
-            Align(
-              alignment: Alignment.centerRight,
-              child: Builder(
-                builder: (context) => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        themeModeNotifier.value = isDark ? ThemeMode.light : ThemeMode.dark;
-                      },
-                      icon: Icon(
-                        isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-                        color: AppColors.gold,
-                      ),
-                      tooltip: 'Toggle Theme',
-                    ),
-                    Row(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: () => context.go('/'),
+                    child: _buildKubergLogo(context, isDark, scale: 0.66),
+                  ),
+                  Builder(
+                    builder: (context) => Row(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        // Hint chip — fades in then out
-                        AnimatedOpacity(
-                          opacity: _hintVisible ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 600),
-                          child: AnimatedSlide(
-                            offset: _hintVisible ? Offset.zero : const Offset(0.4, 0),
-                            duration: const Duration(milliseconds: 500),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: AppColors.gold.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: AppColors.gold.withOpacity(0.45)),
-                              ),
-                              child: const Text(
-                                'Explore ↑',
-                                style: TextStyle(
-                                  fontFamily: 'Hero',
-                                  color: AppColors.gold,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.all(6),
+                          constraints: const BoxConstraints(),
+                          onPressed: () {
+                            isHindiNotifier.value = !isHindi;
+                          },
+                          icon: Text(
+                            isHindi ? 'EN' : 'हिं',
+                            style: const TextStyle(
+                              color: AppColors.gold,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 13,
                             ),
                           ),
+                          tooltip: 'Language',
                         ),
-                        const SizedBox(width: 2),
-                        // Pulsing animated menu button
-                        AnimatedBuilder(
-                          animation: _hintController,
-                          builder: (ctx, child) {
-                            return Transform.scale(
-                              scale: _hintVisible ? _pulseScale.value : 1.0,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  boxShadow: _hintVisible
-                                      ? [
-                                          BoxShadow(
-                                            color: AppColors.gold.withOpacity(
-                                              _hintController.value * 0.45,
-                                            ),
-                                            blurRadius: 14,
-                                            spreadRadius: 2,
-                                          ),
-                                        ]
-                                      : [],
-                                ),
-                                child: child,
-                              ),
-                            );
+                        const SizedBox(width: 6),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.all(6),
+                          constraints: const BoxConstraints(),
+                          onPressed: () {
+                            themeModeNotifier.value = isDark ? ThemeMode.light : ThemeMode.dark;
                           },
-                          child: IconButton(
-                            icon: const Icon(Icons.menu_rounded, color: AppColors.gold),
-                            onPressed: () {
-                              if (!_hasOpenedDrawer) {
-                                setState(() {
-                                  _hasOpenedDrawer = true;
-                                  _hintVisible = false;
-                                });
-                                _hintController.stop();
-                              }
-                              Scaffold.of(context).openDrawer();
-                            },
+                          icon: Icon(
+                            isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                            color: AppColors.gold,
+                            size: 20,
                           ),
+                          tooltip: 'Theme',
+                        ),
+                        const SizedBox(width: 6),
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          padding: const EdgeInsets.all(6),
+                          constraints: const BoxConstraints(),
+                          icon: const Icon(Icons.menu_rounded, color: AppColors.gold, size: 24),
+                          onPressed: () {
+                            if (!_hasOpenedDrawer) {
+                              setState(() {
+                                _hasOpenedDrawer = true;
+                                _hintVisible = false;
+                              });
+                              _hintController.stop();
+                            }
+                            Scaffold.of(context).openDrawer();
+                          },
+                          tooltip: 'Menu',
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+            if (!isHome)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                decoration: BoxDecoration(
+                  color: AppColors.gold.withOpacity(isDark ? 0.08 : 0.07),
+                  border: Border(
+                    top: BorderSide(color: AppColors.gold.withOpacity(0.15)),
+                  ),
+                ),
+                child: Text(
+                  localizedTitle,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontFamily: 'Hero',
+                    color: AppColors.gold,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDesktopHeader(BuildContext context, String loc, bool isDark) {
+  Widget _buildDesktopHeader(BuildContext context, String loc, bool isDark, bool isHindi) {
     final isHome = loc == '/';
-    final title = _navItems.firstWhere((item) => item.$2 == loc, orElse: () => _navItems.first).$1;
+    final rawTitle = _navItems.firstWhere((item) => item.$2 == loc, orElse: () => _navItems.first).$1;
+    final localizedTitle = _t(rawTitle, isHindi);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
@@ -378,11 +417,11 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
         alignment: Alignment.center,
         children: [
           Text(
-            isHome ? '{ कुबेर गोल्ड फॅक्टरी }' : '{ $title }',
+            isHome ? '{ ${_t('Kuber Gold Factory', isHindi)} }' : '{ $localizedTitle }',
             style: isHome
                 ? GoogleFonts.notoSansDevanagari(
                     color: AppColors.gold,
-                    fontSize: 36,
+                    fontSize: 32,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1,
                   )
@@ -394,13 +433,12 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
                     letterSpacing: 2,
                   ),
           ),
-          // Possibly add some top bar actions here later if needed
         ],
       ),
     );
   }
 
-  Widget _buildMobileDrawer(BuildContext context, String loc) {
+  Widget _buildMobileDrawer(BuildContext context, String loc, bool isHindi) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Drawer(
       backgroundColor: isDark ? AppColors.obsidian : AppColors.ivory,
@@ -410,13 +448,27 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
             decoration: BoxDecoration(
               border: Border(bottom: BorderSide(color: AppColors.gold.withOpacity(0.2))),
             ),
-            child: Center(child: _buildKubergLogo(context, true)),
+            child: Center(child: _buildKubergLogo(context, true, scale: 1.3)),
           ),
           Expanded(
             child: ListView(
               children: [
                 ..._navItems.map((item) => ListTile(
-                  title: Text(item.$1, style: TextStyle(color: isDark ? AppColors.ivory : Colors.black, fontFamily: 'Hero')),
+                  leading: item.$2 == '/kuberg-analytics'
+                      ? _AnalyticsIcon(
+                          size: 20,
+                          color: loc == item.$2
+                              ? AppColors.gold
+                              : (isDark ? AppColors.ivory.withOpacity(0.75) : Colors.black54),
+                        )
+                      : Icon(
+                          item.$3,
+                          color: loc == item.$2
+                              ? AppColors.gold
+                              : (isDark ? AppColors.ivory.withOpacity(0.75) : Colors.black54),
+                          size: 20,
+                        ),
+                  title: Text(_t(item.$1, isHindi), style: TextStyle(color: isDark ? AppColors.ivory : Colors.black, fontFamily: 'Hero')),
                   selected: loc == item.$2,
                   selectedTileColor: AppColors.gold.withOpacity(0.1),
                   onTap: () {
@@ -425,7 +477,14 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
                   },
                 )),
                 ListTile(
-                  title: Text('SERVICES', style: TextStyle(color: isDark ? AppColors.ivory : Colors.black, fontFamily: 'Hero')),
+                  leading: Icon(
+                    Icons.layers_rounded,
+                    color: loc == '/services'
+                        ? AppColors.gold
+                        : (isDark ? AppColors.ivory.withOpacity(0.75) : Colors.black54),
+                    size: 20,
+                  ),
+                  title: Text(_t('Services', isHindi), style: TextStyle(color: isDark ? AppColors.ivory : Colors.black, fontFamily: 'Hero')),
                   onTap: () {
                     Navigator.pop(context);
                     context.go('/services');
@@ -434,100 +493,157 @@ class _SiteScaffoldState extends State<SiteScaffold> with SingleTickerProviderSt
               ],
             ),
           ),
-          _AnnouncementButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _openAnnouncement();
-            },
-          ),
+          const Divider(height: 1),
           const SizedBox(height: 20),
         ],
       ),
     );
   }
 
-  Widget _buildKubergLogo(BuildContext context, bool isDark, {double scale = 1.0}) {
-    final baseFontSize = 28.0 * scale; // Increased base size from 22
-    return GestureDetector(
-      onTap: () => context.go('/'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                'kuber',
-                style: TextStyle(
-                  fontFamily: 'Hero',
-                  color: isDark ? AppColors.ivory : Colors.black87,
-                  fontSize: baseFontSize * 0.9,
-                  fontWeight: FontWeight.w400,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              Text(
-                'g',
-                style: TextStyle(
-                  fontFamily: 'Hero',
-                  color: AppColors.gold,
-                  fontSize: baseFontSize,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+  Widget _buildKubergLogo(BuildContext context, bool isDark, {double scale = 1.0}) =>
+      _KubergLogo(scale: scale);
+
+  Widget _buildMiligramLogo(bool isDark, {double fontSize = 14}) =>
+      _MiligramLogo(isDark: isDark, fontSize: fontSize);
+}
+
+class _KubergLogo extends StatelessWidget {
+  final double scale;
+  const _KubergLogo({this.scale = 1.0});
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final baseFontSize = 36.0 * scale;
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          '। पदं हि सर्वत्र गुणैनिर्धीयते ।',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.notoSerifDevanagari(
+            color: isDark ? AppColors.gold.withOpacity(0.9) : AppColors.goldDark,
+            fontSize: baseFontSize * 0.27,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.4,
           ),
-          Text(
-            'FACTORY',
-            style: TextStyle(
-              fontFamily: 'Hero',
-              color: AppColors.gold.withOpacity(0.9),
-              fontSize: baseFontSize * 0.36, // Scaled with base size
-              fontWeight: FontWeight.w900,
-              letterSpacing: 4 * scale,
+        ),
+        SizedBox(height: 2 * scale),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              'Kuber',
+              style: TextStyle(
+                fontFamily: 'Hero',
+                color: isDark ? AppColors.ivory : const Color(0xFF222222),
+                fontSize: baseFontSize * 0.92,
+                fontWeight: FontWeight.w400,
+                letterSpacing: -0.4,
+              ),
+            ),
+            Text(
+              'g',
+              style: TextStyle(
+                fontFamily: 'Hero',
+                color: const Color(0xFFF5B800),
+                fontSize: baseFontSize * 1.04,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        Transform.translate(
+          offset: Offset(0, -3 * scale),
+          child: Text(
+            'Factory',
+            style: GoogleFonts.ebGaramond(
+              color: isDark ? AppColors.ivory.withOpacity(0.92) : const Color(0xFF222222),
+              fontSize: baseFontSize * 0.42,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 7.5 * scale,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+class _MiligramLogo extends StatelessWidget {
+  final bool isDark;
+  final double fontSize;
+  const _MiligramLogo({required this.isDark, this.fontSize = 14});
+
+  @override
+  Widget build(BuildContext context) {
+    final textColor = isDark ? Colors.white : Colors.black87;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          'Gram',
+          style: TextStyle(
+            fontFamily: 'Hero',
+            color: AppColors.gold,
+            fontSize: fontSize * 1.15,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.4,
+          ),
+        ),
+        Text(
+          'Book',
+          style: TextStyle(
+            fontFamily: 'Hero',
+            color: textColor,
+            fontSize: fontSize * 1.05,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.4,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 
   Widget _buildFloatingWhatsApp(BuildContext context) {
     return Positioned(
-      right: 24,
-      bottom: 30,
+      right: 20,
+      bottom: 96,
       child: Tooltip(
         message: 'Chat with us on WhatsApp',
         child: GestureDetector(
           onTap: () => launchUrl(
-            Uri.parse('https://wa.me/919922965494?text=Hello%20Kuber%20Gold%20Factory%2C%20I%20would%20like%20to%20inquire%20about%20your%20services.'),
+            Uri.parse('https://wa.me/917588380084?text=Hello%20Kuber%20Gold%20Factory%2C%20I%20would%20like%20to%20inquire%20about%20your%20services.'),
             mode: LaunchMode.externalApplication,
           ),
           child: Container(
-            width: 64,
-            height: 64,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
               color: const Color(0xFF25D366),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF25D366).withOpacity(0.4),
-                  blurRadius: 16,
-                  spreadRadius: 2,
+                  color: const Color(0xFF25D366).withOpacity(0.35),
+                  blurRadius: 14,
+                  spreadRadius: 1,
                 ),
               ],
             ),
-            child: const Icon(Icons.support_agent_rounded, color: Colors.white, size: 32),
+            child: const Icon(Icons.support_agent_rounded, color: Colors.white, size: 26),
           ),
         ),
       ),
     );
   }
-}
 
 
 class _PlayStoreButton extends StatelessWidget {
@@ -589,11 +705,17 @@ class _PlayStoreButton extends StatelessWidget {
 
 class _AnnouncementButton extends StatelessWidget {
   final VoidCallback onPressed;
+  final bool isHindi;
 
-  const _AnnouncementButton({required this.onPressed});
+  const _AnnouncementButton({required this.onPressed, this.isHindi = false});
 
   @override
   Widget build(BuildContext context) {
+    const translations = {
+      'GET IT ON': {false: 'GET IT ON', true: 'प्राप्त करें'},
+      'Google Play': {false: 'Google Play', true: 'गूगल प्ले'},
+    };
+
     return InkWell(
       onTap: onPressed,
       borderRadius: BorderRadius.circular(4),
@@ -609,25 +731,25 @@ class _AnnouncementButton extends StatelessWidget {
           children: [
             Image.network(
               'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Google_Play_2022_icon.svg/512px-Google_Play_2022_icon.svg.png',
-              width: 22,
-              height: 22,
+              width: 20,
+              height: 20,
             ),
             const SizedBox(width: 8),
-            const Column(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'OPEN',
-                  style: TextStyle(
+                  translations['GET IT ON']![isHindi]!,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 8,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
                 Text(
-                  'Announcement',
-                  style: TextStyle(
+                  translations['Google Play']![isHindi]!,
+                  style: const TextStyle(
                     fontFamily: 'Hero',
                     color: Colors.white,
                     fontSize: 12,
@@ -685,197 +807,226 @@ class _MiligramLaunchDialogState extends State<MiligramLaunchDialog> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    return ValueListenableBuilder<bool>(
+      valueListenable: isHindiNotifier,
+      builder: (context, isHindi, _) {
+        final translations = {
+          'ANNOUNCEMENT: MILIGRAM APP IS ON TRIAL': {
+            false: 'ANNOUNCEMENT: GRAMBOOK APP IS ON TRIAL',
+            true: 'घोषणा: ग्रामबुक ऐप ट्रायल पर है'
+          },
+          'OFFICIAL LAUNCH': {false: 'OFFICIAL LAUNCH', true: 'आधिकारिक लॉन्च'},
+          'AKSHAYA TRITIYA': {false: 'AKSHAYA TRITIYA', true: 'अक्षय तृतीया'},
+          'APRIL 19, 2026': {false: 'APRIL 19, 2026', true: '१९ अप्रैल २०२६'},
+          'Miligram opens in full on Akshaya Tritiya.': {
+            false: 'GramBook opens in full on Akshaya Tritiya.',
+            true: 'ग्रामबुक अक्षय तृतीया पर पूरी तरह से खुलेगा।'
+          },
+          'DAYS': {false: 'DAYS', true: 'दिन'},
+          'HOURS': {false: 'HOURS', true: 'घंटे'},
+          'MINS': {false: 'MINS', true: 'मिनट'},
+          'SECS': {false: 'SECS', true: 'सेकंड'},
+          'CLOSE': {false: 'CLOSE', true: 'बंद करें'},
+        };
 
-    return Material(
-      color: Colors.transparent,
-      child: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: isDark
-                ? const [Color(0xFF050505), Color(0xFF111111), Color(0xFF050505)]
-                : const [Color(0xFFF8F1E2), Color(0xFFF2E0BA), Color(0xFFF8F1E2)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.45),
-                    radius: 1.05,
-                    colors: [
-                      AppColors.gold.withOpacity(0.18),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Column(
+        return Material(
+          color: isDark ? const Color(0xFF020202) : const Color(0xFFFDF8F0),
+          child: SizedBox.expand(
+            child: Stack(
               children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-                  color: AppColors.gold,
-                  child: SafeArea(
-                    bottom: false,
-                    child: const Text(
-                      'ANNOUNCEMENT: MILIGRAM APP IS ON TRIAL',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.black,
-                        fontFamily: 'Hero',
-                        fontWeight: FontWeight.w900,
-                        fontSize: 12,
-                        letterSpacing: 1.2,
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: const Alignment(0, -0.45),
+                        radius: 1.05,
+                        colors: [
+                          AppColors.gold.withOpacity(0.18),
+                          Colors.transparent,
+                        ],
                       ),
                     ),
                   ),
                 ),
-                Expanded(
-                  child: SafeArea(
-                    top: false,
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          top: 12,
-                          right: 14,
-                          child: IconButton(
-                            onPressed: () => Navigator.pop(context),
-                            icon: Icon(
-                              Icons.close_rounded,
-                              color: isDark ? Colors.white70 : Colors.black87,
+                Column(
+                  children: [
+                    Container(
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: AppColors.gold,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.gold.withOpacity(0.3),
+                            blurRadius: 30,
+                            spreadRadius: 2,
+                          )
+                        ],
+                      ),
+                      child: SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Text(
+                            translations['ANNOUNCEMENT: MILIGRAM APP IS ON TRIAL']![isHindi]!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.black,
+                              fontFamily: 'Hero',
+                              fontWeight: FontWeight.w900,
+                              fontSize: 10,
+                              letterSpacing: 3,
                             ),
                           ),
                         ),
-                        SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(28, 40, 28, 36),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: MediaQuery.of(context).size.height - 120,
+                      ),
+                    ),
+                    Expanded(
+                      child: SafeArea(
+                        top: false,
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              top: 24,
+                              right: 24,
+                              child: GestureDetector(
+                                onTap: () => Navigator.pop(context),
+                                child: Container(
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: isDark ? Colors.white.withOpacity(0.05) : Colors.black.withOpacity(0.03),
+                                    border: Border.all(color: AppColors.gold.withOpacity(0.2)),
+                                  ),
+                                  child: Icon(
+                                    Icons.close_rounded,
+                                    color: isDark ? AppColors.gold : Colors.black87,
+                                    size: 18,
+                                  ),
+                                ),
+                              ),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text(
-                                  'OFFICIAL LAUNCH',
-                                  style: TextStyle(
-                                    fontFamily: 'Hero',
-                                    color: AppColors.gold,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 14,
-                                    letterSpacing: 4,
-                                  ),
-                                ),
-                                const SizedBox(height: 22),
-                                Text(
-                                  'AKSHAYA TRITIYA',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontFamily: 'Hero',
-                                    color: isDark ? Colors.white : Colors.black,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 48,
-                                    letterSpacing: -1.4,
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Text(
-                                  'APRIL 19, 2026',
-                                  style: TextStyle(
-                                    fontFamily: 'Hero',
-                                    color: isDark ? Colors.white70 : Colors.black54,
-                                    fontWeight: FontWeight.w400,
-                                    fontSize: 22,
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Miligram opens in full on Akshaya Tritiya.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    color: isDark ? Colors.white60 : Colors.black54,
-                                    fontSize: 15,
-                                    height: 1.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 52),
-                                Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: 28,
-                                  runSpacing: 24,
+                            Center(
+                              child: SingleChildScrollView(
+                                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 40),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    _CountdownUnit(value: _timeLeft.inDays, label: 'DAYS'),
-                                    _CountdownUnit(value: _timeLeft.inHours % 24, label: 'HOURS'),
-                                    _CountdownUnit(value: _timeLeft.inMinutes % 60, label: 'MINS'),
-                                    _CountdownUnit(value: _timeLeft.inSeconds % 60, label: 'SECS'),
-                                  ],
-                                ),
-                                const SizedBox(height: 52),
-                                InkWell(
-                                  onTap: () => Navigator.pop(context),
-                                  borderRadius: BorderRadius.circular(4),
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black,
-                                      borderRadius: BorderRadius.circular(4),
-                                      border: Border.all(color: AppColors.gold.withOpacity(0.5)),
+                                    _MiligramLogo(isDark: isDark),
+                                    const SizedBox(height: 60),
+                                    Text(
+                                      translations['OFFICIAL LAUNCH']![isHindi]!,
+                                      style: const TextStyle(
+                                        fontFamily: 'Hero',
+                                        color: AppColors.gold,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 14,
+                                        letterSpacing: 8,
+                                      ),
                                     ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Image.network(
-                                          'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Google_Play_2022_icon.svg/512px-Google_Play_2022_icon.svg.png',
-                                          width: 24,
-                                          height: 24,
-                                        ),
-                                        const SizedBox(width: 12),
-                                        const Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              'GET IT ON',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                            Text(
-                                              'Google Play',
-                                              style: TextStyle(
-                                                fontFamily: 'Hero',
-                                                color: Colors.white,
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w900,
-                                              ),
-                                            ),
+                                    const SizedBox(height: 32),
+                                    
+                                    ShaderMask(
+                                      shaderCallback: (bounds) => const LinearGradient(
+                                        colors: [AppColors.gold, Color(0xFFFFE082), AppColors.gold],
+                                      ).createShader(bounds),
+                                      child: Text(
+                                        translations['AKSHAYA TRITIYA']![isHindi]!,
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontFamily: 'Hero',
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 64,
+                                          height: 1.0,
+                                          letterSpacing: -2,
+                                          shadows: [
+                                            Shadow(
+                                              color: AppColors.gold.withOpacity(0.4),
+                                              blurRadius: 40,
+                                            )
                                           ],
                                         ),
-                                      ],
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(height: 20),
+                                    Text(
+                                      translations['APRIL 19, 2026']![isHindi]!,
+                                      style: TextStyle(
+                                        fontFamily: 'Hero',
+                                        color: isDark ? Colors.white70 : Colors.black87,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 28,
+                                        letterSpacing: 2,
+                                      ),
+                                    ),
+                                    
+                                    const SizedBox(height: 24),
+                                    Container(
+                                      width: 60,
+                                      height: 1.5,
+                                      color: AppColors.gold,
+                                    ),
+                                    const SizedBox(height: 24),
+                                    
+                                    Text(
+                                      translations['Miligram opens in full on Akshaya Tritiya.']![isHindi]!,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: isDark ? Colors.white54 : Colors.black54,
+                                        fontSize: 16,
+                                        height: 1.6,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 72),
+                                    
+                                    // Luxury Countdown Enclosure
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(32),
+                                        color: isDark ? Colors.white.withOpacity(0.04) : Colors.black.withOpacity(0.04),
+                                        border: Border.all(color: AppColors.gold.withOpacity(0.15)),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.05),
+                                            blurRadius: 50,
+                                          )
+                                        ],
+                                      ),
+                                      child: Wrap(
+                                        alignment: WrapAlignment.center,
+                                        spacing: 40,
+                                        runSpacing: 24,
+                                        children: [
+                                          _CountdownUnit(value: _timeLeft.inDays, label: translations['DAYS']![isHindi]!),
+                                          _CountdownUnit(value: _timeLeft.inHours % 24, label: translations['HOURS']![isHindi]!),
+                                          _CountdownUnit(value: _timeLeft.inMinutes % 60, label: translations['MINS']![isHindi]!),
+                                          _CountdownUnit(value: _timeLeft.inSeconds % 60, label: translations['SECS']![isHindi]!),
+                                        ],
+                                      ),
+                                    ),
+
+                                    const SizedBox(height: 80),
+                                    _AnnouncementButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      isHindi: isHindi,
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -967,7 +1118,7 @@ class _CountdownUnit extends StatelessWidget {
       children: [
         Text(
           value.toString().padLeft(2, '0'),
-          style: TextStyle(
+          style: const TextStyle(
             fontFamily: 'Hero',
             color: AppColors.gold,
             fontSize: 40,
@@ -989,14 +1140,80 @@ class _CountdownUnit extends StatelessWidget {
   }
 }
 
+class _AnalyticsIcon extends StatelessWidget {
+  final double size;
+  final Color color;
+
+  const _AnalyticsIcon({this.size = 20, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(painter: _AnalyticsIconPainter(color: color)),
+    );
+  }
+}
+
+class _AnalyticsIconPainter extends CustomPainter {
+  final Color color;
+
+  const _AnalyticsIconPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final barPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    // 3 rising analytics bars
+    final r = Radius.circular(w * 0.07);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.12, h * 0.62, w * 0.16, h * 0.28), r),
+      barPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.42, h * 0.44, w * 0.16, h * 0.46), r),
+      barPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.72, h * 0.26, w * 0.16, h * 0.64), r),
+      barPaint,
+    );
+
+    // Rising gold trend line with spark dot
+    final linePaint = Paint()
+      ..color = AppColors.gold
+      ..strokeWidth = w * 0.09
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    final path = Path()
+      ..moveTo(w * 0.16, h * 0.44)
+      ..lineTo(w * 0.48, h * 0.26)
+      ..lineTo(w * 0.84, h * 0.12);
+    canvas.drawPath(path, linePaint);
+
+    final dotPaint = Paint()..color = AppColors.gold;
+    canvas.drawCircle(Offset(w * 0.84, h * 0.12), w * 0.08, dotPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _AnalyticsIconPainter old) => old.color != color;
+}
+
 class _SidebarItem extends StatefulWidget {
   final IconData icon;
+  final Widget? customIcon;
   final String label;
   final String route;
   final bool active;
 
   const _SidebarItem({
     required this.icon,
+    this.customIcon,
     required this.label,
     required this.route,
     required this.active,
@@ -1030,20 +1247,25 @@ class _SidebarItemState extends State<_SidebarItem> {
           ),
           child: Row(
             children: [
-              Icon(
-                widget.icon,
-                color: widget.active ? AppColors.gold : (isDark ? AppColors.textMain : Colors.black87),
-                size: 20,
-              ),
+              widget.customIcon ??
+                  Icon(
+                    widget.icon,
+                    color: widget.active ? AppColors.gold : (isDark ? AppColors.textMain : Colors.black87),
+                    size: 20,
+                  ),
               const SizedBox(width: 16),
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontFamily: 'Hero',
-                  color: widget.active ? AppColors.gold : (isDark ? AppColors.textMain : Colors.black87),
-                  fontSize: 14,
-                  fontWeight: widget.active ? FontWeight.w900 : FontWeight.w500,
-                  letterSpacing: 0.5,
+              Expanded(
+                child: Text(
+                  widget.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Hero',
+                    color: widget.active ? AppColors.gold : (isDark ? AppColors.textMain : Colors.black87),
+                    fontSize: 14,
+                    fontWeight: widget.active ? FontWeight.w900 : FontWeight.w500,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
             ],
@@ -1056,13 +1278,19 @@ class _SidebarItemState extends State<_SidebarItem> {
 
 class _SidebarServicesItem extends StatelessWidget {
   final bool active;
-  const _SidebarServicesItem({required this.active});
+  final bool isHindi;
+  const _SidebarServicesItem({required this.active, this.isHindi = false});
 
   @override
   Widget build(BuildContext context) {
+    const translations = {
+      'Business Pillars': {false: 'Business Pillars', true: 'मुख्य आधार'},
+      'View Services': {false: 'View Services', true: 'सेवाएं देखें'},
+    };
+
     return PopupMenuButton<String>(
       onSelected: (value) => context.go('/services'),
-      tooltip: 'View Services',
+      tooltip: translations['View Services']![isHindi],
       offset: const Offset(260, 0),
       color: AppColors.charcoal,
       shape: RoundedRectangleBorder(
@@ -1080,8 +1308,8 @@ class _SidebarServicesItem extends StatelessWidget {
       ],
       child: _SidebarItem(
         icon: Icons.category_rounded,
-        label: 'Business Pillars',
-        route: '/services', // Still navigates on direct click if parent allowed, but we use popup
+        label: translations['Business Pillars']![isHindi]!,
+        route: '/services',
         active: active,
       ),
     );
@@ -1096,4 +1324,26 @@ class _SidebarServicesItem extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PatternPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppColors.gold.withOpacity(0.8)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.5;
+
+    const spacing = 40.0;
+    for (double i = -size.width; i < size.width + size.height; i += spacing) {
+      canvas.drawLine(
+        Offset(i, 0),
+        Offset(i + size.height, size.height),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

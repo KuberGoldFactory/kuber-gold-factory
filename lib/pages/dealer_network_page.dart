@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../main.dart';
+import '../widgets/site_footer.dart';
 
 class DealerNetworkPage extends StatelessWidget {
   const DealerNetworkPage({super.key});
@@ -9,8 +10,10 @@ class DealerNetworkPage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 24),
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 24),
         child: Column(
           children: [
             const Text(
@@ -25,7 +28,7 @@ class DealerNetworkPage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'POWERED BY MILIGRAM',
+              'POWERED BY GRAMBOOK',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Hero',
@@ -39,7 +42,7 @@ class DealerNetworkPage extends StatelessWidget {
             Container(
               constraints: const BoxConstraints(maxWidth: 800),
               child: Text(
-                'Our B2B dealer network operates on the Miligram digital supply chain, ensuring real-time inventory tracking, secure accounting, and streamlined local logistics.',
+                'Our B2B dealer network operates on the GramBook digital supply chain, ensuring real-time inventory tracking, secure accounting, and streamlined local logistics.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Hero',
@@ -63,6 +66,9 @@ class DealerNetworkPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
+          const SiteFooter(),
+        ],
       ),
     );
   }

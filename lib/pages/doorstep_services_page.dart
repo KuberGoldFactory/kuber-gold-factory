@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../main.dart';
+import '../widgets/site_footer.dart';
 
 class DoorstepServicesPage extends StatelessWidget {
   const DoorstepServicesPage({super.key});
@@ -14,6 +15,7 @@ class DoorstepServicesPage extends StatelessWidget {
         children: [
           _buildHero(context),
           _buildContent(context),
+          const SiteFooter(),
         ],
       ),
     );
@@ -160,7 +162,7 @@ class DoorstepServicesPage extends StatelessWidget {
   }
 
   Future<void> _launchWhatsApp() async {
-    final url = Uri.parse('https://wa.me/919922965494?text=Hello%20Kuber%20Gold%20Factory%2C%20I%20would%20like%20to%20confirm%20availability%20for%20Doorstep%20Services.');
+    final url = Uri.parse('https://wa.me/917588380084?text=Hello%20Kuber%20Gold%20Factory%2C%20I%20would%20like%20to%20confirm%20availability%20for%20Doorstep%20Services.');
     if (await canLaunchUrl(url)) {
       await launchUrl(url, mode: LaunchMode.externalApplication);
     }
